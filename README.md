@@ -10,6 +10,13 @@ It also ships a full delivery pipeline for a small demo app: test, build a Docke
 
 The agent's abilities are also available as tools over the Model Context Protocol (MCP), so an IDE assistant or another agent can use them.
 
+## A real run
+
+I pinned a FastAPI version that does not exist and pushed it. [The build failed](https://github.com/ayushanand27/pipeline-medic/actions/runs/43123637749), and about 30 seconds later the agent had opened [pull request #1](https://github.com/ayushanand27/pipeline-medic/pull/1) by itself: root cause, diff, and the test run that proves the fix (11 passed).
+
+![Pull request opened by the agent: root cause, one-line diff and the passing test run](docs/fix-pr.png)
+
+
 ```mermaid
 flowchart LR
     A[Push] --> B[demo-ci: install + test]

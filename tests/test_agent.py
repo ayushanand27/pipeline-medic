@@ -149,7 +149,7 @@ def test_maven_compile_failure_passes_java_source_to_llm(monkeypatch):
     def fake_ask(system, user, cfg):
         seen["prompt"] = user
         return {
-            "root_cause": "The method returns a variable that is not declared.",
+            "root_cause": "The source references a missing MultiplicationService type.",
             "edits": [{
                 "path": source_path,
                 "search": "return MultiplicationService.multiply(left, right);",
@@ -180,12 +180,12 @@ def test_maven_compile_failure_passes_java_source_to_llm(monkeypatch):
 def test_maven_surefire_failure_loads_test_class_for_llm(monkeypatch):
     source_path = "src/test/java/com/github/demo/service/BookServiceTest.java"
     test_source = (
-        "package com.github.demo.service;\\n"
-        "class BookServiceTest {\\n"
-        "    void testGetBooks() {\\n"
-        "        assertEquals(5, books.size());\\n"
-        "    }\\n"
-        "}\\n"
+        "package com.github.demo.service;\n"
+        "class BookServiceTest {\n"
+        "    void testGetBooks() {\n"
+        "        assertEquals(5, books.size());\n"
+        "    }\n"
+        "}\n"
     )
     seen = {}
 

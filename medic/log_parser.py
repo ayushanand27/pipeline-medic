@@ -22,7 +22,7 @@ _MAVEN_TEST_FAILURE = re.compile(
     re.MULTILINE,
 )
 _MAVEN_LEGACY_TEST_FAILURE = re.compile(
-    r"^\s*Failed tests:\s*([\w$]+)\(([\w$ .]+)\)\s*:",
+    r"^\s*Failed tests:\s*([\w$]+)\(([\w.$]+)\)\s*:",
     re.MULTILINE,
 )
 

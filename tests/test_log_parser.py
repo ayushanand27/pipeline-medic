@@ -2,7 +2,15 @@ from pathlib import Path
 
 import pytest
 
-from medic.log_parser import BAD_PIN, COMPILATION_FAILURE, MISSING_MODULE, TEST_FAILURE, TRANSIENT, UNKNOWN, extract_failure
+from medic.log_parser import (
+    BAD_PIN,
+    COMPILATION_FAILURE,
+    MISSING_MODULE,
+    TEST_FAILURE,
+    TRANSIENT,
+    UNKNOWN,
+    extract_failure,
+)
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

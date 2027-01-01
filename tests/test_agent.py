@@ -134,6 +134,48 @@ def test_test_failure_with_llm_gets_a_pull_request(monkeypatch):
     assert "LLM" in gh.pull_requests[0]["body"]
 
 
+def test_maven_compile_failure_passes_java_source_to_llm(monkeypatch):
+    source_path = "src/main/java/com/acme/orders/OrderService.java"
+    buggy = (
+        "package com.acme.orders;\n"
+        "public class OrderService {\n"
+        "    public int totalAfterDiscount(int subtotal, int discount) {\n"
+        "        return totalAfterDiscount;\n"
+        "    }\n"
+        "}\n"
+    )
+    seen = {}
+
+    def fake_ask(system, user, cfg):
+        seen["prompt"] = user
+        return {
+            "root_cause": "The method returns a variable that is not declared.",
+            "edits": [{
+                "path": source_path,
+                "search": "return totalAfterDiscount;",
+                "replace": "return subtotal - discount;",
+            }],
+        }
+
+    monkeypatch.setattr("medic.llm_chain.ask", fake_ask)
+    cfg = Config(
+        allowed_paths=["src/"],
+        llm_base_url="http://llm.test/v1",
+        llm_api_key="k",
+        llm_model="m",
+    )
+    gh = FakeGitHub("maven_compilation_failure.log", {source_path: buggy})
+    gh.changed_files = [source_path]
+
+    outcome = handle_run(gh, 56, cfg)
+    assert outcome.action == "pull_request"
+    assert f"--- {source_path} ---" in seen["prompt"]
+    assert "cannot find symbol" in seen["prompt"]
+    assert gh.written[source_path] == buggy.replace(
+        "return totalAfterDiscount;", "return subtotal - discount;"
+    )
+
+
 def test_medic_never_fixes_its_own_branch():
     gh = FakeGitHub("missing_module.log", {"demo-app/requirements.txt": "uvicorn\n"}, branch="medic/fix-run-1")
     assert handle_run(gh, 46, Config()).action == "skipped"

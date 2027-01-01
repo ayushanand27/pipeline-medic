@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from medic.log_parser import BAD_PIN, MISSING_MODULE, TEST_FAILURE, TRANSIENT, UNKNOWN, extract_failure
+from medic.log_parser import BAD_PIN, COMPILATION_FAILURE, MISSING_MODULE, TEST_FAILURE, TRANSIENT, UNKNOWN, extract_failure
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -29,6 +29,23 @@ def test_failed_test_is_found_with_its_file():
     assert failure.detail == "demo-app/tests/test_pricing.py::test_coupon_is_applied_before_delivery_check"
     assert "demo-app/tests/test_pricing.py" in failure.files
     assert "AssertionError" in failure.excerpt
+
+
+def test_maven_compiler_error_is_found_with_its_java_source():
+    failure = extract_failure(load("maven_compilation_failure.log"))
+    assert failure.kind == COMPILATION_FAILURE
+    assert "cannot find symbol" in failure.detail
+    assert any(path.endswith("src/main/java/com/acme/orders/OrderService.java") for path in failure.files)
+    assert "COMPILATION ERROR" in failure.excerpt
+
+
+def test_maven_surefire_failure_is_found_with_test_and_production_sources():
+    failure = extract_failure(load("maven_test_failure.log"))
+    assert failure.kind == TEST_FAILURE
+    assert failure.detail == "com.acme.orders.OrderServiceTest.rejectsExpiredOrders"
+    assert any(path.endswith("OrderServiceTest.java") for path in failure.files)
+    assert any(path.endswith("OrderService.java") for path in failure.files)
+    assert "AssertionFailedError" in failure.excerpt
 
 
 def test_timestamps_are_removed_from_the_excerpt():

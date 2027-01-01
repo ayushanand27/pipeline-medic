@@ -1,0 +1,30 @@
+[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ orders-service ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.acme.orders.OrderServiceTest
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.112 s <<< FAILURE! -- in com.acme.orders.OrderServiceTest
+org.opentest4j.AssertionFailedError: expected: <false> but was: <true>
+    at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+    at org.junit.jupiter.api.Assertions.assertFalse(Assertions.java:247)
+    at com.acme.orders.OrderServiceTest.rejectsExpiredOrders(OrderServiceTest.java:42)
+    at com.acme.orders.OrderService.calculateTotal(OrderService.java:88)
+[INFO]
+[INFO] Results:
+[INFO]
+[ERROR] Failures:
+[ERROR]   com.acme.orders.OrderServiceTest.rejectsExpiredOrders:42 expected: <false> but was: <true>
+[INFO]
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.017 s
+[INFO] Finished at: 2026-12-31T09:45:12Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project orders-service: There are test failures.
+[ERROR]
+[ERROR] Please refer to /home/runner/work/orders-service/orders-service/target/surefire-reports for the individual test results.

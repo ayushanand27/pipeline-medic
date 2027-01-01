@@ -8,7 +8,7 @@ from . import guard
 from .config import Config
 from .diagnose import llm_based, rule_based
 from .github_client import PullRequestsNotAllowed
-from .log_parser import BAD_PIN, MISSING_MODULE, TEST_FAILURE, TRANSIENT, Failure, extract_failure
+from .log_parser import BAD_PIN, COMPILATION_FAILURE, MISSING_MODULE, TEST_FAILURE, TRANSIENT, Failure, extract_failure
 from .models import Plan
 from .verify import VerifyResult, verify_plan
 
@@ -58,13 +58,17 @@ def _context_files(
 ) -> dict[str, str]:
     if failure.kind in (MISSING_MODULE, BAD_PIN):
         candidates = list(cfg.requirements_paths)
-    elif failure.kind == TEST_FAILURE:
-        test_file = failure.detail.split("::")[0]
+    elif failure.kind in (TEST_FAILURE, COMPILATION_FAILURE):
         candidates = []
-        for log_path in failure.files + [test_file]:
+        for log_path in failure.files:
             candidates.extend(_repo_paths(log_path, cfg))
+        # Pytest includes a repo-relative test path in its FAILED summary line.
+        if failure.kind == TEST_FAILURE and "::" in failure.detail:
+            candidates.extend(_repo_paths(failure.detail.split("::", 1)[0], cfg))
         # The commit that broke the build is the most likely place for the bug.
-        candidates.extend(path for path in (changed_files or []) if path.endswith(".py"))
+        candidates.extend(
+            path for path in (changed_files or []) if path.endswith((".py", ".java"))
+        )
     else:
         candidates = []
 
@@ -80,7 +84,7 @@ def _context_files(
 
     for path in candidates:
         text = add(path)
-        if text and failure.kind == TEST_FAILURE:
+        if text and failure.kind == TEST_FAILURE and path.endswith(".py"):
             for module_path in _imported_modules(text):
                 for repo_path in _repo_paths(module_path, cfg):
                     add(repo_path)

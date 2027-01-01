@@ -1,0 +1,22 @@
+Maven Build Test and Package — failed
+
+Results :
+
+Failed tests:  testGetBooks(com.github.demo.service.BookServiceTest): list length should be 5
+     expected:<5> but was:<6>
+
+Tests run: 5, Failures: 1, Errors: 0, Skipped: 0
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  11.434 s
+[INFO] Finished at: 2023-05-10T06:13:29Z
+[INFO] ------------------------------------------------------------------------
+Error: Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:2.12.4:test (default-test) on project bookstore-v2: There are test failures.
+Error:
+Error: Please refer to /home/runner/work/yuichi-books/yuichi-books/target/surefire-reports for the individual test results.
+Error: -> [Help 1]
+Error:
+Error: To see the full stack trace of the errors, re-run Maven with the -e switch.
+Error: Re-run Maven using the -X switch to enable full debug logging.
+Error: Process completed with exit code 1.

@@ -134,6 +134,81 @@ def test_test_failure_with_llm_gets_a_pull_request(monkeypatch):
     assert "LLM" in gh.pull_requests[0]["body"]
 
 
+def test_maven_compile_failure_passes_java_source_to_llm(monkeypatch):
+    source_path = "src/main/java/io/hommalab/app/MultiplicationHandler.java"
+    buggy = (
+        "package io.hommalab.app;\n"
+        "public class MultiplicationHandler {\n"
+        "    public int multiply(int left, int right) {\n"
+        "        return MultiplicationService.multiply(left, right);\n"
+        "    }\n"
+        "}\n"
+    )
+    seen = {}
+
+    def fake_ask(system, user, cfg):
+        seen["prompt"] = user
+        return {
+            "root_cause": "The source references a missing MultiplicationService type.",
+            "edits": [{
+                "path": source_path,
+                "search": "return MultiplicationService.multiply(left, right);",
+                "replace": "return left * right;",
+            }],
+        }
+
+    monkeypatch.setattr("medic.llm_chain.ask", fake_ask)
+    cfg = Config(
+        allowed_paths=["src/main/java/"],
+        llm_base_url="http://llm.test/v1",
+        llm_api_key="k",
+        llm_model="m",
+    )
+    gh = FakeGitHub("maven_compilation_failure.log", {source_path: buggy})
+    gh.changed_files = [source_path]
+
+    outcome = handle_run(gh, 56, cfg)
+    assert outcome.action == "pull_request"
+    assert f"--- {source_path} ---" in seen["prompt"]
+    assert "package MultiplicationService does not exist" in seen["prompt"]
+    assert gh.written[source_path] == buggy.replace(
+        "return MultiplicationService.multiply(left, right);", "return left * right;"
+    )
+
+
+
+def test_maven_surefire_failure_loads_test_class_for_llm(monkeypatch):
+    source_path = "src/test/java/com/github/demo/service/BookServiceTest.java"
+    test_source = (
+        "package com.github.demo.service;\n"
+        "class BookServiceTest {\n"
+        "    void testGetBooks() {\n"
+        "        assertEquals(5, books.size());\n"
+        "    }\n"
+        "}\n"
+    )
+    seen = {}
+
+    def fake_ask(system, user, cfg):
+        seen["prompt"] = user
+        return {"root_cause": "The assertion disagrees with the observed list size.", "edits": []}
+
+    monkeypatch.setattr("medic.llm_chain.ask", fake_ask)
+    cfg = Config(
+        allowed_paths=["src/test/java/"],
+        llm_base_url="http://llm.test/v1",
+        llm_api_key="k",
+        llm_model="m",
+    )
+    gh = FakeGitHub("maven_test_failure.log", {source_path: test_source})
+    gh.changed_files = []
+
+    outcome = handle_run(gh, 57, cfg)
+    assert outcome.action == "issue"
+    assert f"--- {source_path} ---" in seen["prompt"]
+    assert "expected:<5> but was:<6>" in seen["prompt"]
+
+
 def test_medic_never_fixes_its_own_branch():
     gh = FakeGitHub("missing_module.log", {"demo-app/requirements.txt": "uvicorn\n"}, branch="medic/fix-run-1")
     assert handle_run(gh, 46, Config()).action == "skipped"

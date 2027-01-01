@@ -1,0 +1,13 @@
+[INFO] --- maven-compiler-plugin:3.8.3:compile (default-compile) @ multiplication-app ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 2 source files to /Users/tato/repo/github/tatoflam/thrift-example/multiplication-app/target/classes
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR :
+[INFO] -------------------------------------------------------------
+[ERROR] /Users/tato/repo/github/tatoflam/thrift-example/multiplication-app/src/main/java/io/hommalab/app/MultiplicationHandler.java:[5,68] package MultiplicationService does not exist
+[ERROR] /Users/tato/repo/github/tatoflam/thrift-example/multiplication-app/src/main/java/io/hommalab/app/MultiplicationServer.java:[16,38] package MultiplicationService does not exist
+[INFO] 2 errors
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------

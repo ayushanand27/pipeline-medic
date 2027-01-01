@@ -152,8 +152,8 @@ def test_maven_compile_failure_passes_java_source_to_llm(monkeypatch):
             "root_cause": "The method returns a variable that is not declared.",
             "edits": [{
                 "path": source_path,
-                "search": "return totalAfterDiscount;",
-                "replace": "return subtotal - discount;",
+                "search": "return MultiplicationService.multiply(left, right);",
+                "replace": "return left * right;",
             }],
         }
 

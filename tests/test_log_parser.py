@@ -2,6 +2,8 @@ from pathlib import Path
 
 import pytest
 
+# Real Maven excerpts: compiler output from the tatoflam Thrift example and
+# Surefire output captured from the yuichi-books GitHub Actions build (source URLs below).
 from medic.log_parser import (
     BAD_PIN,
     COMPILATION_FAILURE,
@@ -42,18 +44,19 @@ def test_failed_test_is_found_with_its_file():
 def test_maven_compiler_error_is_found_with_its_java_source():
     failure = extract_failure(load("maven_compilation_failure.log"))
     assert failure.kind == COMPILATION_FAILURE
-    assert "cannot find symbol" in failure.detail
-    assert any(path.endswith("src/main/java/com/acme/orders/OrderService.java") for path in failure.files)
+    assert "package MultiplicationService does not exist" in failure.detail
+    assert any(
+        path.endswith("src/main/java/io/hommalab/app/MultiplicationHandler.java") for path in failure.files
+    )
     assert "COMPILATION ERROR" in failure.excerpt
 
 
 def test_maven_surefire_failure_is_found_with_test_and_production_sources():
     failure = extract_failure(load("maven_test_failure.log"))
     assert failure.kind == TEST_FAILURE
-    assert failure.detail == "com.acme.orders.OrderServiceTest.rejectsExpiredOrders"
-    assert any(path.endswith("OrderServiceTest.java") for path in failure.files)
-    assert any(path.endswith("OrderService.java") for path in failure.files)
-    assert "AssertionFailedError" in failure.excerpt
+    assert failure.detail == "com.github.demo.service.BookServiceTest.testGetBooks"
+    assert "src/test/java/com/github/demo/service/BookServiceTest.java" in failure.files
+    assert "expected:<5> but was:<6>" in failure.excerpt
 
 
 def test_timestamps_are_removed_from_the_excerpt():

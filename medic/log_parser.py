@@ -18,7 +18,11 @@ _MAVEN_COMPILATION_ERROR = re.compile(
     r"^\[ERROR\]\s+(.+?\.java):\[(\d+),(\d+)\]\s+(.+)$", re.MULTILINE
 )
 _MAVEN_TEST_FAILURE = re.compile(
-    r"^\[ERROR\]\s+((?:[\w$]+\.)*[\w$]+(?:Test|Tests|TestCase))\.([\w$]+)(?::\d+)?(?:\s|$)",
+    r"^\[ERROR\]\s+((?:[\w$]+\.)*[\w$]+(?:Test|Tests|TestCase|IT|ITCase))\.([\w$]+)(?::\d+)?(?:\s|$)",
+    re.MULTILINE,
+)
+_MAVEN_LEGACY_TEST_FAILURE = re.compile(
+    r"^\s*Failed tests:\s*([\w$]+)\(([\w$ .]+)\)\s*:",
     re.MULTILINE,
 )
 
@@ -105,11 +109,20 @@ def extract_failure(log_text: str) -> Failure:
 
     match = _MAVEN_TEST_FAILURE.search(text)
     if match:
-        # Surefire prints the failing class and method in its summary; stack frames
-        # identify the corresponding test and production source files.
+        # Newer Surefire output includes the class and method in the error summary.
         excerpt = _excerpt(text, match.start(), before=60, after=20)
         detail = f"{match.group(1)}.{match.group(2)}"
         return Failure(TEST_FAILURE, detail, excerpt, _files_in(excerpt))
+
+    match = _MAVEN_LEGACY_TEST_FAILURE.search(text)
+    if match:
+        # Older Surefire output summarizes tests as method(fully.qualified.Class).
+        # It has no stack frame, so derive the conventional Maven test source path.
+        method, test_class = match.groups()
+        excerpt = _excerpt(text, match.start(), before=60, after=20)
+        test_path = f"src/test/java/{test_class.replace('.', '/')}.java"
+        detail = f"{test_class}.{method}"
+        return Failure(TEST_FAILURE, detail, excerpt, [*_files_in(excerpt), test_path])
 
     match = _TRANSIENT.search(text)
     if match:

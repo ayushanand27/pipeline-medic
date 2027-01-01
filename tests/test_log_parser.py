@@ -14,6 +14,9 @@ from medic.log_parser import (
     extract_failure,
 )
 
+# Captured excerpts:
+# - Compiler: https://tatoflam.gitlab.io/posts/java/maven-compile-by-multiple-directories/
+# - Surefire/GitHub Actions: https://assets.ctfassets.net/wfutmusr1t3h/6vidduHicDqKGdFyPFF38d/af47d70c2513d8eba079d014a68bf4c6/_____GitHub_Actions_____Azure__CI_CD.pdf#page=13
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
@@ -51,7 +54,7 @@ def test_maven_compiler_error_is_found_with_its_java_source():
     assert "COMPILATION ERROR" in failure.excerpt
 
 
-def test_maven_surefire_failure_is_found_with_test_and_production_sources():
+def test_maven_surefire_failure_is_found_with_its_test_source():
     failure = extract_failure(load("maven_test_failure.log"))
     assert failure.kind == TEST_FAILURE
     assert failure.detail == "com.github.demo.service.BookServiceTest.testGetBooks"
